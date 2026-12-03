@@ -1,0 +1,63 @@
+<h2>{{ isEdit() ? 'Редактирование посылки' : 'Новая посылка' }}</h2>
+
+@if (error()) {
+  <p class="alert">{{ error() }}</p>
+}
+
+<form class="card form" [formGroup]="form" (ngSubmit)="submit()">
+  <label>
+    Трек-номер
+    <input formControlName="trackingNumber" placeholder="KZ123456789KZ" maxlength="13" />
+    @if (invalid('trackingNumber')) {
+      <small class="field-error">Формат: две буквы, 9 цифр, две буквы (KZ123456789KZ)</small>
+    }
+  </label>
+
+  <label>
+    Статус
+    <select formControlName="status">
+      @for (s of statuses; track s) {
+        <option [value]="s">{{ statusLabels[s] }}</option>
+      }
+    </select>
+  </label>
+
+  <label>
+    Отправитель
+    <input formControlName="senderName" />
+    @if (invalid('senderName')) {
+      <small class="field-error">Обязательное поле, до 200 символов</small>
+    }
+  </label>
+
+  <label>
+    Получатель
+    <input formControlName="recipientName" />
+    @if (invalid('recipientName')) {
+      <small class="field-error">Обязательное поле, до 200 символов</small>
+    }
+  </label>
+
+  <label class="wide">
+    Адрес получателя
+    <input formControlName="recipientAddress" />
+    @if (invalid('recipientAddress')) {
+      <small class="field-error">Обязательное поле, до 500 символов</small>
+    }
+  </label>
+
+  <label>
+    Вес, кг
+    <input type="number" formControlName="weightKg" step="0.001" min="0.001" max="1000" />
+    @if (invalid('weightKg')) {
+      <small class="field-error">От 0.001 до 1000 кг</small>
+    }
+  </label>
+
+  <div class="buttons wide">
+    <a routerLink="/parcels" class="btn">Отмена</a>
+    <button type="submit" class="btn btn-primary" [disabled]="saving() || loading()">
+      {{ saving() ? 'Сохранение…' : 'Сохранить' }}
+    </button>
+  </div>
+</form>

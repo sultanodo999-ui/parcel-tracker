@@ -1,0 +1,68 @@
+<div class="toolbar">
+  <form class="search" (submit)="applySearch($event, searchInput.value)">
+    <input #searchInput type="search" placeholder="Трек-номер, отправитель или получатель" [value]="search()" />
+    <button type="submit" class="btn">Найти</button>
+  </form>
+
+  <select [value]="status()" (change)="applyStatus($any($event.target).value)">
+    <option value="">Все статусы</option>
+    @for (s of statuses; track s) {
+      <option [value]="s">{{ statusLabels[s] }}</option>
+    }
+  </select>
+
+  <a routerLink="/parcels/new" class="btn btn-primary">+ Новая посылка</a>
+</div>
+
+@if (error()) {
+  <p class="alert">{{ error() }}</p>
+}
+
+<div class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>Трек-номер</th>
+        <th>Отправитель</th>
+        <th>Получатель</th>
+        <th>Адрес</th>
+        <th class="num">Вес, кг</th>
+        <th>Статус</th>
+        <th>Обновлена</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (parcel of result()?.items ?? []; track parcel.id) {
+        <tr>
+          <td class="mono">{{ parcel.trackingNumber }}</td>
+          <td>{{ parcel.senderName }}</td>
+          <td>{{ parcel.recipientName }}</td>
+          <td>{{ parcel.recipientAddress }}</td>
+          <td class="num">{{ parcel.weightKg | number: '1.0-3' }}</td>
+          <td><span class="status" [attr.data-status]="parcel.status">{{ statusLabels[parcel.status] }}</span></td>
+          <td>{{ parcel.updatedAt | date: 'dd.MM.yyyy HH:mm' }}</td>
+          <td class="actions">
+            <a [routerLink]="['/parcels', parcel.id, 'edit']" class="btn btn-small">Изменить</a>
+            <button type="button" class="btn btn-small btn-danger" (click)="remove(parcel)">Удалить</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="8" class="empty">{{ loading() ? 'Загрузка…' : 'Посылок не найдено' }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (result(); as r) {
+  <div class="pager">
+    <span>Всего: {{ r.totalCount }}</span>
+    <div>
+      <button type="button" class="btn btn-small" [disabled]="page() <= 1" (click)="goToPage(page() - 1)">←</button>
+      <span>Страница {{ page() }} из {{ totalPages() }}</span>
+      <button type="button" class="btn btn-small" [disabled]="page() >= totalPages()" (click)="goToPage(page() + 1)">→</button>
+    </div>
+  </div>
+}
